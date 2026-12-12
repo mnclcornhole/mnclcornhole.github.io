@@ -14,12 +14,40 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.json">
 <style>
-  html,body{margin:0;height:100%;background:#fff;overflow:hidden}
-  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;
+  html,body{margin:0;padding:0;background:#fff;overflow:hidden;overscroll-behavior:none}
+  html{height:100%}
+  /* Pin the page so iPhone Safari can never scroll it (the keyboard and the toolbar used to shift it, which put the tap spots out of line with the buttons) */
+  body{position:fixed;top:0;left:0;right:0;height:100%}
+  iframe{display:block;width:100%;height:100%;border:0;
     padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);box-sizing:border-box}
 </style>
 </head>
 <body>
 <iframe src="https://script.google.com/macros/s/AKfycbyXut4J3V51BMlkk6-NSuofcxV2VaBRRXmp1Grs-9jUVkaD5AG-y3lkgJYewuG0ewNh2w/exec" title="MNCL Tracker" allow="clipboard-write"></iframe>
+<script>
+/* Keeps the app lined up with your finger: whenever the keyboard closes, the Safari bar grows or shrinks,
+   or the phone turns, snap the page back to the top, resize it to the screen, and nudge Safari to re-map the tap spots. */
+(function(){
+  var f=document.querySelector('iframe'),t;
+  function fix(){
+    if(window.scrollX||window.scrollY)window.scrollTo(0,0);
+    document.body.style.height=window.innerHeight+'px';
+    clearTimeout(t);
+    t=setTimeout(function(){
+      if(window.scrollX||window.scrollY)window.scrollTo(0,0);
+      f.style.transform='translateZ(0)';
+      requestAnimationFrame(function(){f.style.transform=''});
+    },200);
+  }
+  var vv=window.visualViewport;
+  if(vv){vv.addEventListener('resize',fix);vv.addEventListener('scroll',fix)}
+  window.addEventListener('scroll',fix);
+  window.addEventListener('resize',fix);
+  window.addEventListener('orientationchange',function(){setTimeout(fix,300)});
+  window.addEventListener('pageshow',fix);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)fix()});
+  fix();
+})();
+</script>
 </body>
 </html>
